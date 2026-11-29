@@ -12,8 +12,8 @@ export type MakePartial<
 
 /**
  * `true` when `Key` is made only of index keys (like `string`, `number`, `symbol`, or
- * ``prefix-${string}``) rather than literal keys. For index keys, `Partial` makes no difference to
- * a `Record`, since no specific key is ever required.
+ * `prefix-${string}`) rather than literal keys. For index keys, `Partial` makes no difference to a
+ * `Record`, since no specific key is ever required.
  *
  * @category Type
  * @category Package : @augment-vir/common
