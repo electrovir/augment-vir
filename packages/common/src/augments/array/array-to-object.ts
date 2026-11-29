@@ -3,7 +3,7 @@ import {type MaybePromise, ensureError} from '@augment-vir/core';
 import {getOrSet} from '../object/get-or-set.js';
 import {typedObjectFromEntries} from '../object/object-entries.js';
 import {type InverseBoolean} from '../type/boolean.js';
-import {type MakePartial} from '../type/partial.js';
+import {type IsIndexKey, type MakePartial} from '../type/partial.js';
 import {filterMap} from './filter.js';
 
 /**
@@ -43,7 +43,10 @@ export function groupArrayBy<
     ) => NewKey,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     options: ArrayToObjectOptions<UseRequired> = {},
-): MakePartial<Record<NewKey, ElementType[]>, InverseBoolean<UseRequired>> {
+): MakePartial<
+    Record<NewKey, ElementType[]>,
+    IsIndexKey<NewKey> extends true ? false : InverseBoolean<UseRequired>
+> {
     return inputArray.reduce(
         (accum, entry, index, originalArray) => {
             const key = callback(entry, index, originalArray);
@@ -54,7 +57,10 @@ export function groupArrayBy<
             return accum;
         },
         {} as Record<NewKey, ElementType[]>,
-    ) as MakePartial<Record<NewKey, ElementType[]>, InverseBoolean<UseRequired>>;
+    ) as MakePartial<
+        Record<NewKey, ElementType[]>,
+        IsIndexKey<NewKey> extends true ? false : InverseBoolean<UseRequired>
+    >;
 }
 
 /**
@@ -67,7 +73,8 @@ export function groupArrayBy<
  */
 export type ArrayToObjectOptions<UseRequired extends boolean | undefined> = Partial<{
     /**
-     * Set to `true` to make the object return type not use `Partial<>`.
+     * Set to `true` to make the object return type not use `Partial<>`. Only needed for literal
+     * keys: index keys (like `string`) never use `Partial<>`.
      *
      * @default false
      */
@@ -122,7 +129,12 @@ export function arrayToObject<
     >,
     /** Optional. */
     options?: ArrayToObjectOptions<UseRequired>,
-): Promise<MakePartial<Record<NewKey, NewValue>, InverseBoolean<UseRequired>>>;
+): Promise<
+    MakePartial<
+        Record<NewKey, NewValue>,
+        IsIndexKey<NewKey> extends true ? false : InverseBoolean<UseRequired>
+    >
+>;
 /**
  * Similar to {@link groupArrayBy} but maps array entries to a single key and requires `key` _and_
  * `value` outputs from the callback. The resulting object does not have an array of elements
@@ -170,7 +182,10 @@ export function arrayToObject<
         | undefined,
     /** Optional. */
     options?: ArrayToObjectOptions<UseRequired>,
-): MakePartial<Record<NewKey, NewValue>, InverseBoolean<UseRequired>>;
+): MakePartial<
+    Record<NewKey, NewValue>,
+    IsIndexKey<NewKey> extends true ? false : InverseBoolean<UseRequired>
+>;
 /**
  * Similar to {@link groupArrayBy} but maps array entries to a single key and requires `key` _and_
  * `value` outputs from the callback. The resulting object does not have an array of elements
@@ -219,7 +234,12 @@ export function arrayToObject<
     >,
     /** Optional. */
     options?: ArrayToObjectOptions<UseRequired>,
-): MaybePromise<MakePartial<Record<NewKey, NewValue>, InverseBoolean<UseRequired>>>;
+): MaybePromise<
+    MakePartial<
+        Record<NewKey, NewValue>,
+        IsIndexKey<NewKey> extends true ? false : InverseBoolean<UseRequired>
+    >
+>;
 /**
  * Similar to {@link groupArrayBy} but maps array entries to a single key and requires `key` _and_
  * `value` outputs from the callback. The resulting object does not have an array of elements
@@ -269,7 +289,12 @@ export function arrayToObject<
     /** Optional. */
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     options: ArrayToObjectOptions<UseRequired> = {},
-): MaybePromise<MakePartial<Record<NewKey, NewValue>, InverseBoolean<UseRequired>>> {
+): MaybePromise<
+    MakePartial<
+        Record<NewKey, NewValue>,
+        IsIndexKey<NewKey> extends true ? false : InverseBoolean<UseRequired>
+    >
+> {
     try {
         let gotAPromise = false as boolean;
 

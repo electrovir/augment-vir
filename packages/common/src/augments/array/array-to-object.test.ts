@@ -172,6 +172,13 @@ describe(groupArrayBy.name, () => {
                 ),
             )
             .equals<Record<TestEnum, {a: number; b: string}[]>>();
+        assert
+            .tsType(
+                groupArrayBy(testEntries, (entry) => {
+                    return entry.b;
+                }),
+            )
+            .equals<Record<string, {a: number; b: string}[]>>();
     });
 });
 
@@ -458,5 +465,25 @@ describe(arrayToObject.name, () => {
                 ),
             )
             .equals<Record<TestEnum, {a: number; b: string}>>();
+        assert
+            .tsType(
+                arrayToObject(testEntries, (value) => {
+                    return {
+                        key: value.b,
+                        value,
+                    };
+                }),
+            )
+            .equals<Record<string, {a: number; b: string}>>();
+        assert
+            .tsType(
+                arrayToObject(testEntries, (value) => {
+                    return {
+                        key: `key-${value.b}` as const,
+                        value,
+                    };
+                }),
+            )
+            .equals<Record<`key-${string}`, {a: number; b: string}>>();
     });
 });
