@@ -63,6 +63,7 @@ export * from './augments/type/primitive-type.js';
 export * from './augments/type/promisable.js';
 export * from './augments/type/readonly-deep.js';
 export * from './augments/type/readonly-keys-of.js';
+export * from './augments/type/require-all-or-none.js';
 export * from './augments/type/require-keys.js';
 export * from './augments/type/require-one-or-none.js';
 export * from './augments/type/set-optional.js';

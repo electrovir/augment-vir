@@ -156,8 +156,10 @@ class AleaRandom {
         return (this.s[2] = t - (this.s[3] = t | 0));
     }
 
-    public importState(state: typeof this.s) {
-        this.s = state;
+    public importState(state: Readonly<typeof this.s>) {
+        this.s = [
+            ...state,
+        ];
     }
 
     public exportState() {

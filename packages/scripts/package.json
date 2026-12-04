@@ -1,6 +1,6 @@
 {
     "name": "@augment-vir/scripts",
-    "version": "32.7.2",
+    "version": "32.8.0",
     "private": true,
     "homepage": "https://github.com/electrovir/augment-vir",
     "bugs": {
@@ -25,15 +25,15 @@
         "test:update": "npm test"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.2",
-        "@augment-vir/common": "^32.7.2",
-        "@augment-vir/node": "^32.7.2",
+        "@augment-vir/assert": "^32.8.0",
+        "@augment-vir/common": "^32.8.0",
+        "@augment-vir/node": "^32.8.0",
         "@virmator/docs": "^14.38.0",
         "jsdom": "^31.0.1",
         "typedoc": "^0.28.20"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.7.2",
+        "@augment-vir/test": "^32.8.0",
         "@types/jsdom": "^30.0.0",
         "@types/node": "^26.6.6",
         "typescript": "^6.0.3"

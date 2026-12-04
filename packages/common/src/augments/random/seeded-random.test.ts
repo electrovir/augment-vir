@@ -54,6 +54,14 @@ describe(SeededRandom.name, () => {
         assert.strictEquals(seeded.next(), seeded2.next(), 'copied state not creating same values');
         assert.strictEquals(seeded.next(), seeded2.next(), 'copied state not creating same values');
     });
+    it('does not change the state it was created from', () => {
+        const state = SeededRandom.fromSeed('hello there').exportState();
+        const random = SeededRandom.fromState(state);
+
+        random.next();
+
+        assert.deepEquals(state, SeededRandom.fromSeed('hello there').exportState());
+    });
     it('works on the code example', () => {
         const random = SeededRandom.fromSeed('hello there');
         assert.strictEquals(random.next(), 0.5281257268507034);
