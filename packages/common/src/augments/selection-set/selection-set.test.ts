@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 
 import {assert} from '@augment-vir/assert';
-import {type AnyObject, type PartialWithUndefined} from '@augment-vir/core';
+import {type AnyObject, type JsonObject, type PartialWithUndefined} from '@augment-vir/core';
 import {describe, it} from '@augment-vir/test';
 import {type GenericSelectionSet, type SelectFrom, type SelectionSet} from './selection-set.js';
 
@@ -137,6 +137,75 @@ describe('PickSelection', () => {
                 >
             >()
             .equals<{}>();
+    });
+    it('selects from a type with a recursive index signature', () => {
+        assert
+            .tsType<
+                SelectFrom<
+                    JsonObject & {
+                        name: string;
+                    },
+                    {
+                        name: true;
+                    }
+                >
+            >()
+            .equals<{
+                name: string;
+            }>();
+    });
+    it('selects with a selection value that is either true or nested', () => {
+        assert
+            .tsType<
+                SelectFrom<
+                    {
+                        a: {
+                            b: string;
+                            c: number;
+                        };
+                    },
+                    {
+                        a:
+                            | true
+                            | {
+                                  b: true;
+                              };
+                    }
+                >
+            >()
+            .equals<{
+                a: {
+                    b: string;
+                    c: number;
+                };
+            }>();
+    });
+    it('fails on an invalid nested key', () => {
+        assert
+            .tsType<
+                SelectFrom<
+                    {
+                        a: {
+                            b: {
+                                c: string;
+                            };
+                        };
+                    },
+                    // @ts-expect-error: intentionally wrong nested key
+                    {
+                        a: {
+                            b: {
+                                d: true;
+                            };
+                        };
+                    }
+                >
+            >()
+            .equals<{
+                a: {
+                    b: {};
+                };
+            }>();
     });
 });
 

@@ -48,7 +48,7 @@ type MakeKeysOptional<Full extends AnyObject, T extends AnyObject> =
  */
 export type SelectFrom<
     Full extends Readonly<AnyObject>,
-    Selection extends SelectionSet<Full>,
+    Selection extends SelectionSet<Full, TsRecursionStart, Selection>,
     Depth extends TsRecursionTracker = TsRecursionStart,
 > = Depth extends TsTooMuchRecursion
     ? ['Error: recursive object depth is too deep.']
@@ -86,21 +86,36 @@ export type SelectFrom<
 export type SelectionSet<
     Full extends Readonly<AnyObject>,
     Depth extends TsRecursionTracker = TsRecursionStart,
+    Selection = unknown,
 > =
     IsAny<Full> extends true
         ? any
         : Depth extends TsTooMuchRecursion
           ? boolean
           : Full extends ReadonlyArray<infer FullChild extends AnyObject>
-            ? SelectionSet<FullChild, TsRecurse<Depth>>
+            ? SelectionSet<FullChild, TsRecurse<Depth>, Selection>
             : Partial<{
                   [Key in keyof Full]: IsNever<
                       Exclude<Full[Key], SelectionTypesToPreserve>
                   > extends true
                       ? boolean
-                      :
-                            | UnionToIntersection<
-                                  SelectionSet<NonNullable<Required<Full>[Key]>, TsRecurse<Depth>>
-                              >
-                            | boolean;
+                      : unknown extends Selection
+                        ?
+                              | UnionToIntersection<
+                                    SelectionSet<NonNullable<Required<Full>[Key]>, TsRecurse<Depth>>
+                                >
+                              | boolean
+                        : Key extends keyof Selection
+                          ? Selection[Key] extends boolean
+                              ? boolean
+                              :
+                                    | UnionToIntersection<
+                                          SelectionSet<
+                                              NonNullable<Required<Full>[Key]>,
+                                              TsRecurse<Depth>,
+                                              Exclude<Selection[Key], boolean>
+                                          >
+                                      >
+                                    | boolean
+                          : boolean;
               }>;

@@ -52,7 +52,7 @@ import {type GenericSelectionSet, type SelectFrom, type SelectionSet} from './se
  */
 export function selectCollapsedFrom<
     Full extends AnyObject,
-    const Selection extends SelectionSet<NoInfer<Full>>,
+    const Selection extends SelectionSet<NoInfer<Full>, TsRecursionStart, Selection>,
 >(
     originalObject: Readonly<Full>,
     selectionSet: Readonly<Selection>,
@@ -90,7 +90,7 @@ function collapseObject(input: any, selectionSet: unknown): AnyObject {
  */
 export type PickCollapsedSelection<
     Full extends Readonly<AnyObject>,
-    Selection extends SelectionSet<Full>,
+    Selection extends SelectionSet<Full, TsRecursionStart, Selection>,
     Depth extends TsRecursionTracker = TsRecursionStart,
 > = Depth extends TsTooMuchRecursion
     ? 'Error: recursive object depth is too deep.'

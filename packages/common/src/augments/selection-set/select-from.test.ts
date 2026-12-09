@@ -1,9 +1,41 @@
 import {assert} from '@augment-vir/assert';
+import {type PackageJson, type SetRequired} from '@augment-vir/core';
 import {describe, it, itCases} from '@augment-vir/test';
 import {selectFrom} from './select-from.js';
 import {type SelectFrom} from './selection-set.js';
 
 describe(selectFrom.name, () => {
+    it('selects from a type with a recursive index signature', () => {
+        const packageJson: SetRequired<PackageJson, 'name'> = {
+            name: 'example',
+            version: '1.0.0',
+        };
+
+        assert
+            .tsType(
+                selectFrom(packageJson, {
+                    name: true,
+                }),
+            )
+            .equals<{
+                name: string;
+            }>();
+    });
+    it('rejects an invalid nested key', () => {
+        selectFrom(
+            {
+                a: {
+                    b: 1,
+                },
+            },
+            {
+                a: {
+                    // @ts-expect-error: intentionally wrong nested key
+                    c: true,
+                },
+            },
+        );
+    });
     it('preserves nested optional properties', () => {
         type ExampleWithOptional = {
             a: string;
