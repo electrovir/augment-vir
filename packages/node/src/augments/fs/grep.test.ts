@@ -695,6 +695,27 @@ describe(grep.name, () => {
             },
         },
         {
+            it: 'still filters via includeFiles when excludePatterns is also set',
+            inputs: [
+                {
+                    pattern: 'dir-contents.js',
+                },
+                {
+                    dir: join(nodePackageDir, 'src'),
+                },
+                {
+                    excludePatterns: ['*.md'],
+                    includeFiles: ['index.ts'],
+                    recursive: true,
+                },
+            ],
+            expect: {
+                [join(nodePackageDir, 'src', 'index.ts')]: [
+                    "export * from './augments/fs/dir-contents.js';",
+                ],
+            },
+        },
+        {
             it: 'treats file as binary (still matches)',
             inputs: [
                 {
