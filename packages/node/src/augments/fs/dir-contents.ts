@@ -100,8 +100,8 @@ export async function resetDirContents(
  * Write {@link DirContents} to a directory.
  *
  * Keys are always relative to `rootDir`. A key that traverses above it (such as `'../escaped.txt'`)
- * throws instead of writing, so contents built from an untrusted source cannot reach outside the
- * directory they were meant for.
+ * throws instead of writing. This check only compares paths: a symlink already inside `rootDir` is
+ * followed, so writing to it overwrites the file it points to, even outside `rootDir`.
  *
  * @category Node : File
  * @category Package : @augment-vir/node
