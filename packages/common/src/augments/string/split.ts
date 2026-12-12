@@ -34,25 +34,20 @@ export function splitIncludeSplit(
         caseSensitive,
     });
 
-    const splits = original.split(splitter);
-
-    return splits.reduce((accum: ReadonlyArray<string>, current, index) => {
+    return original.split(splitter).flatMap((current, index) => {
         // this will be undefined on the last index
         const splitterLength: {index: number; length: number} | undefined = indexLengths[index];
 
-        const includeCurrent = accum.concat(current);
-
-        if (splitterLength) {
-            const splitterMatch = original.slice(
-                splitterLength.index,
-                splitterLength.index + splitterLength.length,
-            );
-
-            return includeCurrent.concat(splitterMatch);
-        } else {
-            return includeCurrent;
-        }
-    }, []);
+        return splitterLength
+            ? [
+                  current,
+                  original.slice(
+                      splitterLength.index,
+                      splitterLength.index + splitterLength.length,
+                  ),
+              ]
+            : [current];
+    });
 }
 
 /**

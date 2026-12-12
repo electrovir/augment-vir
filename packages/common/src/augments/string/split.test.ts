@@ -45,6 +45,17 @@ describe(splitIncludeSplit.name, () => {
             ],
         },
     ]);
+
+    it('handles many delimiters quickly', () => {
+        const startTime = Date.now();
+        const result = splitIncludeSplit(','.repeat(100_000), ',', {
+            caseSensitive: true,
+        });
+        const endTime = Date.now();
+
+        assert.isLengthExactly(result, 200_001);
+        assert.isBelow(endTime - startTime, 1000);
+    });
 });
 
 describe(safeSplit.name, () => {
