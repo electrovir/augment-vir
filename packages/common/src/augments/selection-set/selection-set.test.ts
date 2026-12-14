@@ -207,6 +207,49 @@ describe('PickSelection', () => {
                 };
             }>();
     });
+    it('accepts a generic selection', () => {
+        type SelectGeneric<
+            Full extends AnyObject,
+            Selection extends SelectionSet<Full>,
+        > = SelectFrom<Full, Selection>;
+
+        assert
+            .tsType<
+                SelectGeneric<
+                    {
+                        a: string;
+                        b: number;
+                    },
+                    {
+                        a: true;
+                    }
+                >
+            >()
+            .equals<{
+                a: string;
+            }>();
+    });
+    it('fails on an invalid nested key in a type with a recursive index signature', () => {
+        assert
+            .tsType<
+                SelectFrom<
+                    JsonObject & {
+                        nested: {
+                            a: string;
+                        };
+                    },
+                    // @ts-expect-error: intentionally wrong nested key
+                    {
+                        nested: {
+                            b: true;
+                        };
+                    }
+                >
+            >()
+            .equals<{
+                nested: {};
+            }>();
+    });
 });
 
 describe('SelectionSet', () => {

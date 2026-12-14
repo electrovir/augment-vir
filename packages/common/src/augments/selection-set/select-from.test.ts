@@ -1,10 +1,33 @@
 import {assert} from '@augment-vir/assert';
-import {type PackageJson, type SetRequired} from '@augment-vir/core';
+import {type AnyObject, type PackageJson, type SetRequired} from '@augment-vir/core';
 import {describe, it, itCases} from '@augment-vir/test';
 import {selectFrom} from './select-from.js';
-import {type SelectFrom} from './selection-set.js';
+import {type SelectFrom, type SelectionSet} from './selection-set.js';
 
 describe(selectFrom.name, () => {
+    it('selects with a generic selection', () => {
+        function selectGeneric<Full extends AnyObject, Selection extends SelectionSet<Full>>(
+            full: Full,
+            selection: Selection,
+        ): SelectFrom<Full, Selection> {
+            return selectFrom<Full, Selection>(full, selection);
+        }
+
+        assert.deepEquals(
+            selectGeneric(
+                {
+                    a: 1,
+                    b: 2,
+                },
+                {
+                    a: true,
+                },
+            ),
+            {
+                a: 1,
+            },
+        );
+    });
     it('does not select an unselected __proto__ key', () => {
         assert.deepEquals(
             Reflect.ownKeys(
@@ -48,6 +71,97 @@ describe(selectFrom.name, () => {
                 a: {
                     // @ts-expect-error: intentionally wrong nested key
                     c: true,
+                },
+            },
+        );
+    });
+    it('rejects an invalid key under arrays and optional or null properties', () => {
+        const full: {
+            list: {
+                a: number;
+            }[];
+            maybe?:
+                | {
+                      a: number;
+                  }
+                | null
+                | undefined;
+        } = {
+            list: [
+                {
+                    a: 1,
+                },
+            ],
+        };
+
+        selectFrom(full, {
+            list: {
+                // @ts-expect-error: intentionally wrong key under an array
+                b: true,
+            },
+        });
+        selectFrom(full, {
+            maybe: {
+                // @ts-expect-error: intentionally wrong key under an optional property
+                b: true,
+            },
+        });
+    });
+    it('checks selections under index signatures', () => {
+        const byName: Record<
+            string,
+            {
+                a: number;
+                b: number;
+            }
+        > = {
+            foo: {
+                a: 1,
+                b: 2,
+            },
+        };
+        const byIndex: {
+            [index: number]: {
+                a: number;
+            };
+        } = {
+            0: {
+                a: 1,
+            },
+        };
+
+        assert.deepEquals(
+            selectFrom(byName, {
+                foo: {
+                    a: true,
+                },
+            }),
+            {
+                foo: {
+                    a: 1,
+                },
+            },
+        );
+        selectFrom(byName, {
+            foo: {
+                // @ts-expect-error: intentionally wrong key under a string index signature
+                c: true,
+            },
+        });
+        selectFrom(byName, {
+            // @ts-expect-error: intentionally wrong value under a string index signature
+            foo: 5,
+        });
+        selectFrom(
+            {
+                byIndex,
+            },
+            {
+                byIndex: {
+                    0: {
+                        // @ts-expect-error: intentionally wrong key under a number index signature
+                        c: true,
+                    },
                 },
             },
         );

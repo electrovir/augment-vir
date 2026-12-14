@@ -2,7 +2,6 @@ import {check} from '@augment-vir/assert';
 import {type AnyObject} from '@augment-vir/core';
 import {mapObjectValues} from '../object/map-values.js';
 import {omitObjectKeys} from '../object/object-keys.js';
-import {type TsRecursionStart} from '../type/type-recursion.js';
 import {type SelectFrom, type SelectionSet} from './selection-set.js';
 
 /**
@@ -55,7 +54,7 @@ export function shouldPreserveInSelectionSet(input: unknown): boolean {
  */
 export function selectFrom<
     Full extends AnyObject,
-    const Selection extends SelectionSet<NoInfer<Full>, TsRecursionStart, Selection>,
+    const Selection extends SelectionSet<NoInfer<Full>>,
 >(originalObject: Readonly<Full>, selectionSet: Readonly<Selection>): SelectFrom<Full, Selection> {
     if (Array.isArray(originalObject)) {
         return originalObject.map((originalEntry) => {

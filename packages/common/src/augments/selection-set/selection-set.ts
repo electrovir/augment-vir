@@ -18,6 +18,20 @@ import {
 type SelectionTypesToPreserve = Primitive | RegExp | Promise<any>;
 
 /**
+ * Whether `Key` is an index signature whose values include `Full` itself, as in `JsonObject`.
+ * Recursing through such a key never ends, so {@link SelectionSet} leaves its selection unchecked.
+ */
+type IsSelfIndexed<Full, Key extends keyof Full> = string extends Key
+    ? Full extends NonNullable<Full[Key]>
+        ? true
+        : false
+    : number extends Key
+      ? Full extends NonNullable<Full[Key]>
+          ? true
+          : false
+      : false;
+
+/**
  * A generic selection set without specific keys. Useful for type parameter baselines.
  *
  * @category Selection
@@ -48,13 +62,23 @@ type MakeKeysOptional<Full extends AnyObject, T extends AnyObject> =
  */
 export type SelectFrom<
     Full extends Readonly<AnyObject>,
-    Selection extends SelectionSet<Full, TsRecursionStart, Selection>,
+    Selection extends SelectionSet<Full>,
     Depth extends TsRecursionTracker = TsRecursionStart,
 > = Depth extends TsTooMuchRecursion
     ? ['Error: recursive object depth is too deep.']
     : Full extends ReadonlyArray<infer Element extends any>
       ? (
-            | SelectFrom<Extract<Element, AnyObject>, Selection, TsRecurse<Depth>>
+            | /**
+             * TypeScript can't prove on its own that `Selection` fits the element type, because
+             * `IsSelfIndexed` makes `SelectionSet` depend on the full object type. Don't narrow it with
+             * `Selection extends ... ? ... : never` instead: typedoc runs out of memory converting
+             * `PickCollapsedSelection` with that.
+             */
+            SelectFrom<
+                  Extract<Element, AnyObject>,
+                  Extract<Selection, SelectionSet<Extract<Element, AnyObject>>>,
+                  TsRecurse<Depth>
+              >
             | Exclude<Element, AnyObject>
         )[]
       : MakeKeysOptional<
@@ -86,36 +110,23 @@ export type SelectFrom<
 export type SelectionSet<
     Full extends Readonly<AnyObject>,
     Depth extends TsRecursionTracker = TsRecursionStart,
-    Selection = unknown,
 > =
     IsAny<Full> extends true
         ? any
         : Depth extends TsTooMuchRecursion
           ? boolean
           : Full extends ReadonlyArray<infer FullChild extends AnyObject>
-            ? SelectionSet<FullChild, TsRecurse<Depth>, Selection>
+            ? SelectionSet<FullChild, TsRecurse<Depth>>
             : Partial<{
                   [Key in keyof Full]: IsNever<
                       Exclude<Full[Key], SelectionTypesToPreserve>
                   > extends true
                       ? boolean
-                      : unknown extends Selection
-                        ?
+                      : IsSelfIndexed<Full, Key> extends true
+                        ? unknown
+                        :
                               | UnionToIntersection<
                                     SelectionSet<NonNullable<Required<Full>[Key]>, TsRecurse<Depth>>
                                 >
-                              | boolean
-                        : Key extends keyof Selection
-                          ? Selection[Key] extends boolean
-                              ? boolean
-                              :
-                                    | UnionToIntersection<
-                                          SelectionSet<
-                                              NonNullable<Required<Full>[Key]>,
-                                              TsRecurse<Depth>,
-                                              Exclude<Selection[Key], boolean>
-                                          >
-                                      >
-                                    | boolean
-                          : boolean;
+                              | boolean;
               }>;

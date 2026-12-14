@@ -2,7 +2,7 @@ import {assert} from '@augment-vir/assert';
 import {type AnyObject, type PartialWithUndefined} from '@augment-vir/core';
 import {describe, it, itCases} from '@augment-vir/test';
 import {type PickCollapsedSelection, selectCollapsedFrom} from './select-collapsed.js';
-import {type GenericSelectionSet} from './selection-set.js';
+import {type GenericSelectionSet, type SelectionSet} from './selection-set.js';
 
 describe(selectCollapsedFrom.name, () => {
     function testSelectCollapsedFrom(full: AnyObject, selection: GenericSelectionSet) {
@@ -260,6 +260,46 @@ describe(selectCollapsedFrom.name, () => {
                 ),
             )
             .equals<number | undefined>();
+    });
+    it('selects with a generic selection', () => {
+        function selectCollapsedGeneric<
+            Full extends AnyObject,
+            Selection extends SelectionSet<Full>,
+        >(full: Full, selection: Selection): PickCollapsedSelection<Full, Selection> {
+            return selectCollapsedFrom<Full, Selection>(full, selection);
+        }
+
+        assert.strictEquals(
+            selectCollapsedGeneric(
+                {
+                    a: {
+                        b: 1,
+                    },
+                    c: 2,
+                },
+                {
+                    a: {
+                        b: true,
+                    },
+                },
+            ),
+            1,
+        );
+    });
+    it('rejects an invalid nested key', () => {
+        selectCollapsedFrom(
+            {
+                a: {
+                    b: 1,
+                },
+            },
+            {
+                a: {
+                    // @ts-expect-error: intentionally wrong nested key
+                    c: true,
+                },
+            },
+        );
     });
 });
 
