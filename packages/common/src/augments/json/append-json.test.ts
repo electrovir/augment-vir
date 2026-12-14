@@ -18,6 +18,18 @@ describe(appendJson.name, () => {
         ]);
         assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
     });
+    it('keeps a JSON-parsed __proto__ key in the first entry as an own property', () => {
+        const result = appendJson(JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}'), {
+            b: 2,
+        });
+
+        assert.deepEquals(Reflect.ownKeys(result), [
+            '__proto__',
+            'a',
+            'b',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+    });
 
     itCases(appendJson, [
         {

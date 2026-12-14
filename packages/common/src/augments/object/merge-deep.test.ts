@@ -17,6 +17,32 @@ describe(mergeDeep.name, () => {
         ]);
         assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
     });
+    it('keeps a JSON-parsed __proto__ key in the first input as an own property', () => {
+        const result = mergeDeep<Record<string, unknown>>(
+            JSON.parse('{"__proto__": {"isAdmin": true}}'),
+            {
+                a: 1,
+            },
+        );
+
+        assert.deepEquals(Reflect.ownKeys(result), [
+            '__proto__',
+            'a',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+    });
+    it('merges JSON-parsed __proto__ keys from multiple inputs', () => {
+        const result = mergeDeep<Record<string, unknown>>(
+            JSON.parse('{"__proto__": {"a": 1}}'),
+            JSON.parse('{"__proto__": {"b": 2}}'),
+        );
+
+        assert.deepEquals(Object.getOwnPropertyDescriptor(result, '__proto__')?.value, {
+            a: 1,
+            b: 2,
+        });
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+    });
 
     itCases(mergeDeep, [
         {

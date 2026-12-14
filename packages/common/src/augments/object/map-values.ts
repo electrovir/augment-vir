@@ -29,7 +29,12 @@ export function mapObjectValuesSync<EntireInputGeneric extends object, MappedVal
     const mappedObject = getObjectTypedKeys(inputObject).reduce<AnyObject>((accum, currentKey) => {
         const mappedValue = mapCallback(currentKey, inputObject[currentKey], inputObject);
 
-        setOwnValue(accum, currentKey, mappedValue);
+        /** Assigning directly is faster than always calling `setOwnValue`. */
+        if (currentKey === '__proto__') {
+            setOwnValue(accum, currentKey, mappedValue);
+        } else {
+            accum[currentKey] = mappedValue;
+        }
 
         return accum;
     }, {});
@@ -70,7 +75,12 @@ export function mapObjectValues<EntireInputGeneric extends object, MappedValueGe
         if (mappedValue instanceof Promise) {
             gotAPromise = true;
         }
-        setOwnValue(accum, currentKey, mappedValue);
+        /** Assigning directly is faster than always calling `setOwnValue`. */
+        if (currentKey === '__proto__') {
+            setOwnValue(accum, currentKey, mappedValue);
+        } else {
+            accum[currentKey] = mappedValue;
+        }
 
         return accum;
     }, {});
@@ -81,8 +91,11 @@ export function mapObjectValues<EntireInputGeneric extends object, MappedValueGe
                 try {
                     await Promise.all(
                         getObjectTypedKeys(mappedObject).map(async (key) => {
-                            const value = await mappedObject[key];
-                            setOwnValue(mappedObject, key, value);
+                            /**
+                             * Every key, even `__proto__`, is already an own property here, so this
+                             * assignment can't replace the prototype.
+                             */
+                            mappedObject[key] = await mappedObject[key];
                         }),
                     );
 

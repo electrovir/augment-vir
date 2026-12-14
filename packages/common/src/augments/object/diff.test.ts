@@ -43,6 +43,20 @@ describe(diffObjects.name, () => {
                 ],
             ],
         );
+        assert.deepEquals(
+            diffObjects(
+                JSON.parse('{"__proto__": {"a": 1}}'),
+                JSON.parse('{"__proto__": {"a": 2}}'),
+            ).map((side) => Object.getOwnPropertyDescriptor(side, '__proto__')?.value),
+            [
+                {
+                    a: 1,
+                },
+                {
+                    a: 2,
+                },
+            ],
+        );
     });
 
     itCases(diffObjects, [

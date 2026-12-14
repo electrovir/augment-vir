@@ -1,6 +1,5 @@
 import {check} from '@augment-vir/assert';
 import {setOwnValue, type PartialDeep} from '@augment-vir/core';
-import {getOrSetFromMap} from './get-or-set.js';
 
 /**
  * Accepts multiple objects and merges their key-value pairs recursively. Any values set to
@@ -48,7 +47,14 @@ export function mergeDeep<const T extends object>(
                 key,
                 value,
             ]) => {
-                getOrSetFromMap(mergeProps, key, () => []).push(value);
+                const values = mergeProps.get(key);
+                if (values) {
+                    values.push(value);
+                } else {
+                    mergeProps.set(key, [
+                        value,
+                    ]);
+                }
             },
         );
     });
@@ -58,8 +64,13 @@ export function mergeDeep<const T extends object>(
             const newValue = mergeDeep(...mergeValues) as unknown;
             if (newValue === undefined) {
                 delete result[key];
-            } else {
+            } else if (
+                /** Assigning directly is faster than always calling `setOwnValue`. */
+                key === '__proto__'
+            ) {
                 setOwnValue(result, key, newValue);
+            } else {
+                result[key] = newValue;
             }
         });
     }

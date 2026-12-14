@@ -77,7 +77,7 @@ export function appendJson(
             } else {
                 combinedData.push(entry);
             }
-        } else if (typeof entry === 'object' && Object.hasOwn(entry, '__proto__')) {
+        } else if (check.isObject(entry) && Object.hasOwn(entry, '__proto__')) {
             /**
              * `Object.assign` uses plain assignment, so an own `__proto__` key (as created by
              * `JSON.parse`) would replace the prototype instead of being copied.

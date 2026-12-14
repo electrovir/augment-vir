@@ -22,44 +22,55 @@ export function diffObjects<
           PartialDeep<T1>,
       ]
     | [] {
-    const allObjectKeys = Array.from(
-        new Set([
-            ...getObjectTypedKeys(object0),
-            ...getObjectTypedKeys(object1),
-        ]),
-    );
+    const diffOutput: [
+        Record<PropertyKey, unknown>,
+        Record<PropertyKey, unknown>,
+    ] = [
+        {},
+        {},
+    ];
 
-    const diffOutput = allObjectKeys.reduce(
-        (accum, objectKey) => {
-            const isIn0 = Object.hasOwn(object0, objectKey);
-            const isIn1 = Object.hasOwn(object1, objectKey);
+    /** Positional parameters avoid allocating a params object for every key. */
+    // eslint-disable-next-line @virmator/prefer-params-object
+    function addDiff(objectKey: PropertyKey, isIn0: boolean, isIn1: boolean) {
+        const valueDiff = diffValues(
+            isIn0 ? object0[objectKey] : undefined,
+            isIn1 ? object1[objectKey] : undefined,
+        );
 
-            const diffOutput = diffValues(
-                isIn0 ? object0[objectKey] : undefined,
-                isIn1 ? object1[objectKey] : undefined,
-            );
+        if (!valueDiff.length) {
+            return;
+        }
 
-            if (!diffOutput.length) {
-                return accum;
-            }
-
+        /** Assigning directly is faster than always calling `setOwnValue`. */
+        if (objectKey === '__proto__') {
             if (isIn0) {
-                setOwnValue(accum[0], objectKey, diffOutput[0]);
+                setOwnValue(diffOutput[0], objectKey, valueDiff[0]);
             }
             if (isIn1) {
-                setOwnValue(accum[1], objectKey, diffOutput[1]);
+                setOwnValue(diffOutput[1], objectKey, valueDiff[1]);
             }
+        } else {
+            if (isIn0) {
+                diffOutput[0][objectKey] = valueDiff[0];
+            }
+            if (isIn1) {
+                diffOutput[1][objectKey] = valueDiff[1];
+            }
+        }
+    }
 
-            return accum;
-        },
-        [
-            {},
-            {},
-        ] as [
-            Record<PropertyKey, unknown>,
-            Record<PropertyKey, unknown>,
-        ],
-    );
+    /**
+     * Deleting each of `object0`'s keys from this set tells whether `object1` owns it, faster than
+     * calling `Object.hasOwn` on both objects, and leaves behind only the keys `object0` lacks.
+     */
+    const remainingKeys1 = new Set<PropertyKey>(getObjectTypedKeys(object1));
+    getObjectTypedKeys(object0).forEach((objectKey) => {
+        addDiff(objectKey, true, remainingKeys1.delete(objectKey));
+    });
+    remainingKeys1.forEach((objectKey) => {
+        addDiff(objectKey, false, true);
+    });
 
     if (Object.keys(diffOutput[0]).length || Object.keys(diffOutput[1]).length) {
         return diffOutput as [

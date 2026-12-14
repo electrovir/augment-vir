@@ -36,8 +36,15 @@ export function mergeDefinedProperties<const T extends AnyObject>(
                 key,
                 value,
             ]) => {
-                if (value != undefined) {
+                if (value == undefined) {
+                    return;
+                } else if (
+                    /** Assigning directly is faster than always calling `setOwnValue`. */
+                    key === '__proto__'
+                ) {
                     setOwnValue(finalObject, key, value);
+                } else {
+                    finalObject[key] = value as T[keyof T];
                 }
             },
         );

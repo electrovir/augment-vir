@@ -150,7 +150,12 @@ export function getOrSet<OriginalObject extends AnyObject, Key extends keyof Ori
                 }
             });
         } else {
-            setOwnValue(originalObject, key, createdValue);
+            /** Assigning directly is faster than always calling `setOwnValue`. */
+            if (key === '__proto__') {
+                setOwnValue(originalObject, key, createdValue);
+            } else {
+                originalObject[key] = createdValue;
+            }
 
             return createdValue;
         }
