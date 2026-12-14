@@ -1,7 +1,50 @@
-import {describe, itCases} from '@augment-vir/test';
+import {assert} from '@augment-vir/assert';
+import {describe, it, itCases} from '@augment-vir/test';
 import {diffArrays, diffObjects, diffValues} from './diff.js';
 
 describe(diffObjects.name, () => {
+    it('only compares own keys', () => {
+        assert.deepEquals(
+            diffObjects(
+                {
+                    a: 1,
+                },
+                JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}'),
+            ).map((side) => Reflect.ownKeys(side)),
+            [
+                [],
+                [
+                    '__proto__',
+                ],
+            ],
+        );
+        assert.deepEquals(
+            diffObjects(JSON.parse('{"__proto__": {"isAdmin": true}}'), {}).map((side) => {
+                return Reflect.ownKeys(side);
+            }),
+            [
+                [
+                    '__proto__',
+                ],
+                [],
+            ],
+        );
+        assert.deepEquals(
+            diffObjects(
+                {},
+                {
+                    toString: 1,
+                },
+            ).map((side) => Reflect.ownKeys(side)),
+            [
+                [],
+                [
+                    'toString',
+                ],
+            ],
+        );
+    });
+
     itCases(diffObjects, [
         {
             it: 'returns no diff with empty objects',

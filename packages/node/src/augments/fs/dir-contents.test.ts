@@ -21,6 +21,26 @@ describe(readAllDirContents.name, () => {
             },
         });
     });
+    it('keeps a __proto__ file name as an own key', async () => {
+        const readDir = join(dirContentsTestDir, 'proto-key');
+        await writeDirContents(readDir, {
+            ['__proto__']: 'proto',
+            a: 'a',
+        });
+
+        const output = await readAllDirContents(readDir, {});
+
+        await rm(readDir, {
+            force: true,
+            recursive: true,
+        });
+
+        assert.deepEquals(Object.keys(output).toSorted(), [
+            '__proto__',
+            'a',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(output), Object.prototype);
+    });
     it('does not recurse', async () => {
         const output = await readAllDirContents(dirContentsTestDir, {});
 

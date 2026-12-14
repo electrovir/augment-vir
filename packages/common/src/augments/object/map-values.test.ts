@@ -66,6 +66,18 @@ describe(mapObjectValuesSync.name, () => {
             c: 13,
         });
     });
+    it('keeps a JSON-parsed __proto__ key as an own property', () => {
+        const result = mapObjectValuesSync(
+            JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}') as object,
+            (key, value) => value,
+        );
+
+        assert.deepEquals(Reflect.ownKeys(result), [
+            '__proto__',
+            'a',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+    });
 });
 
 describe(mapObjectValues.name, () => {
@@ -223,5 +235,19 @@ describe(mapObjectValues.name, () => {
         onlyAcceptStrings(mappedObject.a);
         // @ts-expect-error
         mappedObject.q;
+    });
+    it('keeps a JSON-parsed __proto__ key as an own property', async () => {
+        const result = await mapObjectValues(
+            JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}') as object,
+            async (key, value) => {
+                return await Promise.resolve(value);
+            },
+        );
+
+        assert.deepEquals(Reflect.ownKeys(result), [
+            '__proto__',
+            'a',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
     });
 });

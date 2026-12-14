@@ -43,4 +43,16 @@ describe(mergeDefinedProperties.name, () => {
             },
         },
     ]);
+    it('keeps a JSON-parsed __proto__ key as an own property', () => {
+        const result = mergeDefinedProperties(
+            {},
+            JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}'),
+        );
+
+        assert.deepEquals(Reflect.ownKeys(result), [
+            '__proto__',
+            'a',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+    });
 });

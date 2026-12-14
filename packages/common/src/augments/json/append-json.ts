@@ -4,7 +4,9 @@ import {
     type JsonCompatibleObject,
     type JsonCompatiblePrimitive,
     type JsonCompatibleValue,
+    setOwnValue,
 } from '@augment-vir/core';
+import {getObjectTypedEntries} from '../object/object-entries.js';
 import {copyThroughJson} from './copy-through-json.js';
 
 export function appendJson(
@@ -56,8 +58,7 @@ export function appendJson(
         JsonCompatibleObject | JsonCompatibleArray | JsonCompatibleValue | undefined
     >
 ): JsonCompatibleObject | JsonCompatibleArray {
-    const entries: ReadonlyArray<JsonCompatibleObject | JsonCompatibleArray | JsonCompatibleValue> =
-        rawEntries.filter(check.isTruthy);
+    const entries = rawEntries.filter(check.isTruthy);
 
     if (!check.isLengthAtLeast(entries, 1)) {
         return {};
@@ -76,6 +77,19 @@ export function appendJson(
             } else {
                 combinedData.push(entry);
             }
+        } else if (typeof entry === 'object' && Object.hasOwn(entry, '__proto__')) {
+            /**
+             * `Object.assign` uses plain assignment, so an own `__proto__` key (as created by
+             * `JSON.parse`) would replace the prototype instead of being copied.
+             */
+            getObjectTypedEntries(entry).forEach(
+                ([
+                    key,
+                    value,
+                ]) => {
+                    setOwnValue(combinedData, key, value);
+                },
+            );
         } else {
             Object.assign(combinedData, entry);
         }

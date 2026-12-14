@@ -22,6 +22,7 @@ export * from './augments/object/object-keys.js';
 export * from './augments/object/object-sort.js';
 export * from './augments/object/object-value-types.js';
 export * from './augments/object/required-keys.js';
+export * from './augments/object/set-own-value.js';
 export * from './augments/object/stringify.js';
 export * from './augments/overwrite-type.js';
 export * from './augments/partial-type.js';

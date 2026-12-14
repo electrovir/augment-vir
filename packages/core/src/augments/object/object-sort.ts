@@ -1,5 +1,6 @@
 import {type AnyObject} from './generic-object-type.js';
 import {type Values} from './object-value-types.js';
+import {setOwnValue} from './set-own-value.js';
 
 /**
  * Optional comparison parameter type for {@link sortObject}.
@@ -72,8 +73,7 @@ function recursivelySortObject(
                     key,
                     value,
                 ]) => {
-                    const mappedValue = recursivelySortObject(value, seen, comparison);
-                    sortedClone[key] = mappedValue;
+                    setOwnValue(sortedClone, key, recursivelySortObject(value, seen, comparison));
                 },
             );
 

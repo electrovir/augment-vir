@@ -1,5 +1,6 @@
 import {check} from '@augment-vir/assert';
-import {type PartialDeep} from '@augment-vir/core';
+import {setOwnValue, type PartialDeep} from '@augment-vir/core';
+import {getOrSetFromMap} from './get-or-set.js';
 
 /**
  * Accepts multiple objects and merges their key-value pairs recursively. Any values set to
@@ -28,7 +29,7 @@ export function mergeDeep<const T extends object>(
 
     let result: any = undefined;
 
-    const mergeProps: Record<PropertyKey, any[]> = {};
+    const mergeProps = new Map<PropertyKey, any[]>();
 
     inputs.forEach((individualInput) => {
         if (!check.isObject(individualInput)) {
@@ -47,28 +48,20 @@ export function mergeDeep<const T extends object>(
                 key,
                 value,
             ]) => {
-                if (!mergeProps[key]) {
-                    mergeProps[key] = [];
-                }
-                mergeProps[key].push(value);
+                getOrSetFromMap(mergeProps, key, () => []).push(value);
             },
         );
     });
 
     if (check.isObject(result)) {
-        Object.entries(mergeProps).forEach(
-            ([
-                key,
-                mergeValues,
-            ]) => {
-                const newValue = mergeDeep(...mergeValues) as unknown;
-                if (newValue === undefined && key in result) {
-                    delete result[key];
-                } else if (newValue !== undefined) {
-                    result[key] = newValue;
-                }
-            },
-        );
+        mergeProps.forEach((mergeValues, key) => {
+            const newValue = mergeDeep(...mergeValues) as unknown;
+            if (newValue === undefined) {
+                delete result[key];
+            } else {
+                setOwnValue(result, key, newValue);
+            }
+        });
     }
 
     return result as T;

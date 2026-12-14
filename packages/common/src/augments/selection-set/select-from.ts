@@ -67,7 +67,7 @@ export function selectFrom<
 
     return omitObjectKeys<any, any>(
         mapObjectValues(originalObject, (key, value) => {
-            const selection = selectionSet[key];
+            const selection = Object.hasOwn(selectionSet, key) ? selectionSet[key] : undefined;
 
             if (selection === true) {
                 return value;

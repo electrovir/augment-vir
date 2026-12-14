@@ -1,4 +1,4 @@
-import {type AnyObject, ensureError, getObjectTypedKeys} from '@augment-vir/core';
+import {type AnyObject, ensureError, getObjectTypedKeys, setOwnValue} from '@augment-vir/core';
 
 type InnerMappedValues<EntireInputGeneric extends object, MappedValueGeneric> = {
     [MappedProp in keyof EntireInputGeneric]: MappedValueGeneric;
@@ -29,7 +29,7 @@ export function mapObjectValuesSync<EntireInputGeneric extends object, MappedVal
     const mappedObject = getObjectTypedKeys(inputObject).reduce<AnyObject>((accum, currentKey) => {
         const mappedValue = mapCallback(currentKey, inputObject[currentKey], inputObject);
 
-        accum[currentKey] = mappedValue;
+        setOwnValue(accum, currentKey, mappedValue);
 
         return accum;
     }, {});
@@ -70,7 +70,7 @@ export function mapObjectValues<EntireInputGeneric extends object, MappedValueGe
         if (mappedValue instanceof Promise) {
             gotAPromise = true;
         }
-        accum[currentKey] = mappedValue;
+        setOwnValue(accum, currentKey, mappedValue);
 
         return accum;
     }, {});
@@ -82,7 +82,7 @@ export function mapObjectValues<EntireInputGeneric extends object, MappedValueGe
                     await Promise.all(
                         getObjectTypedKeys(mappedObject).map(async (key) => {
                             const value = await mappedObject[key];
-                            mappedObject[key] = value;
+                            setOwnValue(mappedObject, key, value);
                         }),
                     );
 

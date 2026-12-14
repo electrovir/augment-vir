@@ -1,7 +1,23 @@
-import {describe, itCases} from '@augment-vir/test';
+import {assert} from '@augment-vir/assert';
+import {describe, it, itCases} from '@augment-vir/test';
 import {mergeDeep} from './merge-deep.js';
 
 describe(mergeDeep.name, () => {
+    it('keeps a JSON-parsed __proto__ key as an own property', () => {
+        const result = mergeDeep<Record<string, unknown>>(
+            {
+                a: 0,
+            },
+            JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}'),
+        );
+
+        assert.deepEquals(Reflect.ownKeys(result), [
+            'a',
+            '__proto__',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+    });
+
     itCases(mergeDeep, [
         {
             it: 'returns an empty object is no inputs are given',

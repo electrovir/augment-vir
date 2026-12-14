@@ -5,6 +5,44 @@ import {randomString} from '../random/random-string.js';
 import {getOrSet, getOrSetFromMap} from './get-or-set.js';
 
 describe(getOrSet.name, () => {
+    it('sets a __proto__ key as an own property', () => {
+        const original: Record<string, unknown> = {};
+        getOrSet(original, '__proto__', () => {
+            return {
+                isAdmin: true,
+            };
+        });
+
+        assert.deepEquals(Reflect.ownKeys(original), [
+            '__proto__',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(original), Object.prototype);
+    });
+
+    it('sets an async __proto__ key as an own property', async () => {
+        const original: Record<string, unknown> = {};
+        await getOrSet(original, '__proto__', async () => {
+            await wait({
+                milliseconds: 1,
+            });
+            return {
+                isAdmin: true,
+            };
+        });
+
+        assert.deepEquals(Reflect.ownKeys(original), [
+            '__proto__',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(original), Object.prototype);
+    });
+
+    it('ignores inherited keys', () => {
+        assert.strictEquals(
+            getOrSet<Record<string, unknown>, string>({}, 'toString', () => 'created'),
+            'created',
+        );
+    });
+
     it('does not return "| undefined" for indexed keys', () => {
         const partialObject: Record<any, string> = {};
         const result = getOrSet(partialObject, 'hi', () => 'value');

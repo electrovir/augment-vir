@@ -5,6 +5,22 @@ import {selectFrom} from './select-from.js';
 import {type SelectFrom} from './selection-set.js';
 
 describe(selectFrom.name, () => {
+    it('does not select an unselected __proto__ key', () => {
+        assert.deepEquals(
+            Reflect.ownKeys(
+                selectFrom<Record<string, unknown>, {a: true}>(
+                    JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}'),
+                    {
+                        a: true,
+                    },
+                ),
+            ),
+            [
+                'a',
+            ],
+        );
+    });
+
     it('selects from a type with a recursive index signature', () => {
         const packageJson: SetRequired<PackageJson, 'name'> = {
             name: 'example',

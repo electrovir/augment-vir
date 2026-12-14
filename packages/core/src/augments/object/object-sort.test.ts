@@ -123,4 +123,15 @@ describe(sortObject.name, () => {
             },
         ],
     );
+    it('keeps a JSON-parsed __proto__ key as an own property', () => {
+        const result = sortObject(
+            JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}') as AnyObject,
+        );
+
+        assert.deepEquals(Reflect.ownKeys(result), [
+            '__proto__',
+            'a',
+        ]);
+        assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+    });
 });

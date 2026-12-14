@@ -1,5 +1,5 @@
 import {check} from '@augment-vir/assert';
-import {getObjectTypedKeys, type PartialDeep} from '@augment-vir/core';
+import {getObjectTypedKeys, setOwnValue, type PartialDeep} from '@augment-vir/core';
 
 /**
  * Extract all nested object keys and values that are different between the two given objects.
@@ -31,22 +31,23 @@ export function diffObjects<
 
     const diffOutput = allObjectKeys.reduce(
         (accum, objectKey) => {
-            const value0 = object0[objectKey];
-            const value1 = object1[objectKey];
+            const isIn0 = Object.hasOwn(object0, objectKey);
+            const isIn1 = Object.hasOwn(object1, objectKey);
 
-            const diffOutput = diffValues(value0, value1);
+            const diffOutput = diffValues(
+                isIn0 ? object0[objectKey] : undefined,
+                isIn1 ? object1[objectKey] : undefined,
+            );
 
             if (!diffOutput.length) {
                 return accum;
             }
 
-            if (!(objectKey in object0)) {
-                accum[1][objectKey] = diffOutput[1];
-            } else if (objectKey in object1) {
-                accum[0][objectKey] = diffOutput[0];
-                accum[1][objectKey] = diffOutput[1];
-            } else {
-                accum[0][objectKey] = diffOutput[0];
+            if (isIn0) {
+                setOwnValue(accum[0], objectKey, diffOutput[0]);
+            }
+            if (isIn1) {
+                setOwnValue(accum[1], objectKey, diffOutput[1]);
             }
 
             return accum;

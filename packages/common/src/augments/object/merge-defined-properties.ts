@@ -1,4 +1,4 @@
-import {type AnyObject, type PartialWithNullable} from '@augment-vir/core';
+import {setOwnValue, type AnyObject, type PartialWithNullable} from '@augment-vir/core';
 import {getObjectTypedEntries} from './object-entries.js';
 
 /**
@@ -37,7 +37,7 @@ export function mergeDefinedProperties<const T extends AnyObject>(
                 value,
             ]) => {
                 if (value != undefined) {
-                    finalObject[key] = value as T[keyof T];
+                    setOwnValue(finalObject, key, value);
                 }
             },
         );

@@ -1,5 +1,5 @@
 import {check} from '@augment-vir/assert';
-import {ensureError, type AnyObject, type MaybePromise} from '@augment-vir/core';
+import {ensureError, setOwnValue, type AnyObject, type MaybePromise} from '@augment-vir/core';
 
 export function getOrSetFromMap<MapKey extends object, MapValue>(
     map: WeakMap<MapKey, MapValue>,
@@ -108,6 +108,9 @@ export function getOrSet<OriginalObject extends AnyObject, Key extends keyof Ori
  * then the given `createCallback` is used to create a new value which is then stored in the given
  * object and returned. Automatically handles an async `createCallback`.
  *
+ * Only own keys count as already set, so inherited members (such as `toString`, or a class's
+ * getters and methods) are replaced by the created value. Meant for plain data objects.
+ *
  * @category Object
  * @category Package : @augment-vir/common
  * @example
@@ -132,7 +135,7 @@ export function getOrSet<OriginalObject extends AnyObject, Key extends keyof Ori
     key: Key,
     createCallback: () => MaybePromise<NoInfer<OriginalObject[Key]>>,
 ): MaybePromise<Required<OriginalObject>[Key]> {
-    if (key in originalObject) {
+    if (Object.hasOwn(originalObject, key)) {
         return originalObject[key];
     } else {
         const createdValue = createCallback();
@@ -140,14 +143,14 @@ export function getOrSet<OriginalObject extends AnyObject, Key extends keyof Ori
             return new Promise<OriginalObject[Key]>(async (resolve, reject) => {
                 try {
                     const awaitedValue = await createdValue;
-                    originalObject[key] = awaitedValue;
+                    setOwnValue(originalObject, key, awaitedValue);
                     resolve(awaitedValue);
                 } catch (error) {
                     reject(ensureError(error));
                 }
             });
         } else {
-            originalObject[key] = createdValue;
+            setOwnValue(originalObject, key, createdValue);
 
             return createdValue;
         }

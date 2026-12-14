@@ -1,5 +1,5 @@
 import {check} from '@augment-vir/assert';
-import {getObjectTypedEntries} from '@augment-vir/common';
+import {getObjectTypedEntries, setOwnValue} from '@augment-vir/common';
 import {readdir, readFile, rm, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {doesPathContain} from '../path/contains.js';
@@ -72,7 +72,7 @@ export async function readAllDirContents(
     return fileNames.reduce((accum: DirContents, fileName, index) => {
         if (allFileContents[index] != undefined) {
             const fileContents = allFileContents[index];
-            accum[fileName] = fileContents;
+            setOwnValue(accum, fileName, fileContents);
         }
         return accum;
     }, {});
