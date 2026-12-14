@@ -18,17 +18,20 @@ import {
 type SelectionTypesToPreserve = Primitive | RegExp | Promise<any>;
 
 /**
- * Whether `Key` is an index signature whose values include `Full` itself, as in `JsonObject`.
- * Recursing through such a key never ends, so {@link SelectionSet} leaves its selection unchecked.
+ * Whether `Key` is an index signature whose values include `Full` itself, or arrays of it, as in
+ * `JsonObject`. Recursing through such a key never ends, so {@link SelectionSet} leaves its
+ * selection unchecked.
  */
 type IsSelfIndexed<Full, Key extends keyof Full> = string extends Key
-    ? Full extends NonNullable<Full[Key]>
-        ? true
-        : false
+    ? IsSelfValue<Full, NonNullable<Full[Key]>>
     : number extends Key
-      ? Full extends NonNullable<Full[Key]>
-          ? true
-          : false
+      ? IsSelfValue<Full, NonNullable<Full[Key]>>
+      : false;
+
+type IsSelfValue<Full, Value> = Full extends Value
+    ? true
+    : Full extends Extract<Value, ReadonlyArray<any>>[number]
+      ? true
       : false;
 
 /**
@@ -88,7 +91,10 @@ export type SelectFrom<
                     ? never
                     : Key extends keyof Full
                       ? Key
-                      : never]:
+                      : /** `selectFrom` infers a selection's number keys as strings, like `'0'`. */
+                        Key extends `${infer NumberKey extends number}`
+                        ? Extract<NumberKey, keyof Full>
+                        : never]:
                     | (Selection[Key] extends GenericSelectionSet
                           ? SelectFrom<
                                 NonNullable<Extract<Full[Key], AnyObject>>,

@@ -229,6 +229,33 @@ describe('PickSelection', () => {
                 a: string;
             }>();
     });
+    it('selects from an index signature that recurses through an array', () => {
+        type Tree = {
+            [key: string]: Tree[] | string;
+        };
+
+        assert
+            .tsType<
+                SelectFrom<
+                    {
+                        name: string;
+                        tree: Tree;
+                    },
+                    {
+                        name: true;
+                        tree: {
+                            leaf: true;
+                        };
+                    }
+                >
+            >()
+            .equals<{
+                name: string;
+                tree: {
+                    leaf: Tree[] | string;
+                };
+            }>();
+    });
     it('fails on an invalid nested key in a type with a recursive index signature', () => {
         assert
             .tsType<

@@ -152,6 +152,12 @@ describe(selectFrom.name, () => {
             // @ts-expect-error: intentionally wrong value under a string index signature
             foo: 5,
         });
+        selectFrom(byIndex, {
+            0: {
+                // @ts-expect-error: intentionally wrong key under a number index signature
+                c: true,
+            },
+        });
         selectFrom(
             {
                 byIndex,
@@ -159,10 +165,37 @@ describe(selectFrom.name, () => {
             {
                 byIndex: {
                     0: {
-                        // @ts-expect-error: intentionally wrong key under a number index signature
+                        // @ts-expect-error: intentionally wrong key under a nested number index signature
                         c: true,
                     },
                 },
+            },
+        );
+        assert
+            .tsType(
+                selectFrom(byIndex, {
+                    0: {
+                        a: true,
+                    },
+                }),
+            )
+            .equals<{
+                0: {
+                    a: number;
+                };
+            }>();
+        assert.deepEquals(
+            selectFrom(
+                {
+                    0: 'zero',
+                    1: 1,
+                },
+                {
+                    0: true,
+                },
+            ),
+            {
+                0: 'zero',
             },
         );
     });

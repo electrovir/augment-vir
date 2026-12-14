@@ -51,10 +51,10 @@ import {type GenericSelectionSet, type SelectFrom, type SelectionSet} from './se
  * @package [`@augment-vir/common`](https://www.npmjs.com/package/@augment-vir/common)
  */
 export function selectCollapsedFrom<
-    Full extends AnyObject,
+    Full extends Readonly<AnyObject>,
     const Selection extends SelectionSet<NoInfer<Full>>,
 >(
-    originalObject: Readonly<Full>,
+    originalObject: Full,
     selectionSet: Readonly<Selection>,
 ): PickCollapsedSelection<Full, Selection> {
     const selected = selectFrom(originalObject, selectionSet);

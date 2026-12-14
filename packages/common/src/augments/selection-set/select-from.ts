@@ -53,9 +53,9 @@ export function shouldPreserveInSelectionSet(input: unknown): boolean {
  * @package [`@augment-vir/common`](https://www.npmjs.com/package/@augment-vir/common)
  */
 export function selectFrom<
-    Full extends AnyObject,
+    Full extends Readonly<AnyObject>,
     const Selection extends SelectionSet<NoInfer<Full>>,
->(originalObject: Readonly<Full>, selectionSet: Readonly<Selection>): SelectFrom<Full, Selection> {
+>(originalObject: Full, selectionSet: Readonly<Selection>): SelectFrom<Full, Selection> {
     if (Array.isArray(originalObject)) {
         return originalObject.map((originalEntry) => {
             return selectFrom(originalEntry, selectionSet);
