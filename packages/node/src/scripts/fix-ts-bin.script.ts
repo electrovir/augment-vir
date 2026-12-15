@@ -68,13 +68,47 @@ function createBinFileContents({scriptPath}: Readonly<Pick<PackageToFix, 'script
     ].join('\n');
 }
 
-async function fixTsBin(packageToFix: Readonly<PackageToFix>) {
-    const binFilePath = join(process.cwd(), 'node_modules', '.bin', packageToFix.binName);
-    await rm(binFilePath, {
+/** Used by cmd.exe, which is what npm scripts run in on Windows. */
+function createCmdFileContents({scriptPath}: Readonly<Pick<PackageToFix, 'scriptPath'>>): string {
+    return [
+        '@ECHO off',
+        `npx tsx "%~dp0\\..\\${scriptPath.replaceAll(sep, '\\')}" %*`,
+        '',
+    ].join('\r\n');
+}
+
+/** Used by PowerShell on Windows. */
+function createPs1FileContents({scriptPath}: Readonly<Pick<PackageToFix, 'scriptPath'>>): string {
+    return [
+        `npx tsx "$PSScriptRoot/../${scriptPath}" @args`,
+        'exit $LASTEXITCODE',
+        '',
+    ].join('\n');
+}
+
+async function replaceFile({filePath, contents}: Readonly<{filePath: string; contents: string}>) {
+    /** Remove first so that a symlinked bin file's target isn't written to. */
+    await rm(filePath, {
         force: true,
     });
-    await writeFile(binFilePath, createBinFileContents(packageToFix));
+    await writeFile(filePath, contents);
+}
+
+async function fixTsBin(packageToFix: Readonly<PackageToFix>) {
+    const binFilePath = join(process.cwd(), 'node_modules', '.bin', packageToFix.binName);
+    await replaceFile({
+        filePath: binFilePath,
+        contents: createBinFileContents(packageToFix),
+    });
     await chmod(binFilePath, 0o755);
+    await replaceFile({
+        filePath: `${binFilePath}.cmd`,
+        contents: createCmdFileContents(packageToFix),
+    });
+    await replaceFile({
+        filePath: `${binFilePath}.ps1`,
+        contents: createPs1FileContents(packageToFix),
+    });
     await fixPackageJson(packageToFix);
     log.success(`Fixed ${packageToFix.packageName} bin.`);
 }
