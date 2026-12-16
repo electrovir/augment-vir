@@ -1,4 +1,5 @@
 /* node:coverage disable */
+// cspell:words lastexitcode setlocal
 
 /**
  * This script is used to replace `node_modules/.bin` files so that they run with typescript. This
@@ -17,6 +18,7 @@
  */
 
 import {log} from '@augment-vir/common';
+import {existsSync} from 'node:fs';
 import {chmod, readFile, rm, writeFile} from 'node:fs/promises';
 import {join, sep} from 'node:path/posix';
 
@@ -112,14 +114,19 @@ async function fixTsBin(packageToFix: Readonly<PackageToFix>) {
         contents: createBinFileContents(packageToFix),
     });
     await chmod(binFilePath, 0o755);
-    await replaceFile({
-        filePath: `${binFilePath}.cmd`,
-        contents: createCmdFileContents(packageToFix),
-    });
-    await replaceFile({
-        filePath: `${binFilePath}.ps1`,
-        contents: createPs1FileContents(packageToFix),
-    });
+    /** Only replace Windows shims that npm created, so they aren't added on other systems. */
+    if (existsSync(`${binFilePath}.cmd`)) {
+        await replaceFile({
+            filePath: `${binFilePath}.cmd`,
+            contents: createCmdFileContents(packageToFix),
+        });
+    }
+    if (existsSync(`${binFilePath}.ps1`)) {
+        await replaceFile({
+            filePath: `${binFilePath}.ps1`,
+            contents: createPs1FileContents(packageToFix),
+        });
+    }
     await fixPackageJson(packageToFix);
     log.success(`Fixed ${packageToFix.packageName} bin.`);
 }

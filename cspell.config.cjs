@@ -14,13 +14,11 @@ module.exports = {
         'customizer',
         'deepcopy',
         'domcontentloaded',
-        'lastexitcode',
         'nocheck',
         'paralleldrive',
         'prismock',
         'propstat',
         'resolv',
         'runstorm',
-        'setlocal',
     ],
 };
