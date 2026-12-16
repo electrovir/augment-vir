@@ -68,11 +68,22 @@ function createBinFileContents({scriptPath}: Readonly<Pick<PackageToFix, 'script
     ].join('\n');
 }
 
-/** Used by cmd.exe, which is what npm scripts run in on Windows. */
+/**
+ * Used by cmd.exe, which is what npm scripts run in on Windows. `%~dp0` is read inside a `CALL`ed
+ * label (like npm's own cmd shims) because it resolves to the current directory instead of the
+ * script's directory when the script is invoked by a quoted name, which `npx` does.
+ */
 function createCmdFileContents({scriptPath}: Readonly<Pick<PackageToFix, 'scriptPath'>>): string {
     return [
         '@ECHO off',
-        `npx tsx "%~dp0\\..\\${scriptPath.replaceAll(sep, '\\')}" %*`,
+        'GOTO start',
+        ':find_dp0',
+        'SET dp0=%~dp0',
+        'EXIT /b',
+        ':start',
+        'SETLOCAL',
+        'CALL :find_dp0',
+        `npx tsx "%dp0%\\..\\${scriptPath.replaceAll(sep, '\\')}" %*`,
         '',
     ].join('\r\n');
 }

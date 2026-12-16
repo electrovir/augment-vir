@@ -21,5 +21,6 @@ module.exports = {
         'propstat',
         'resolv',
         'runstorm',
+        'setlocal',
     ],
 };
