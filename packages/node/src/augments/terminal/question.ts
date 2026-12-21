@@ -1,13 +1,18 @@
-import {log} from '@augment-vir/common';
+import {log, setSafeTimeout} from '@augment-vir/common';
 import {convertDuration, type AnyDuration} from '@date-vir/duration';
 import {createInterface} from 'node:readline';
 
 /** Can't test requiring user input. */
 /* node:coverage disable */
 
+/** The deprecated exports in this file use each other. */
+/* eslint-disable @typescript-eslint/no-deprecated */
+
 /**
  * Options for {@link askQuestion}.
  *
+ * @deprecated Prefer the [`@inquirer/prompts`](https://www.npmjs.com/package/@inquirer/prompts)
+ *   package.
  * @category Node : Terminal : Util
  * @category Package : @augment-vir/node
  * @package [`@augment-vir/node`](https://www.npmjs.com/package/@augment-vir/node)
@@ -28,6 +33,8 @@ const defaultAskQuestionOptions: AskQuestionOptions = {
  * Asks the user a question in their terminal and then waits for them to type something in response.
  * The response is accepted once the user inputs a new line.
  *
+ * @deprecated Prefer the [`@inquirer/prompts`](https://www.npmjs.com/package/@inquirer/prompts)
+ *   package.
  * @category Node : Terminal
  * @category Package : @augment-vir/node
  * @package [`@augment-vir/node`](https://www.npmjs.com/package/@augment-vir/node)
@@ -68,36 +75,38 @@ export async function askQuestion(
         process.kill(process.pid, 'SIGINT');
     });
 
-    return new Promise((resolve, reject) => {
-        const timeoutMs = convertDuration(timeout, {
-            milliseconds: true,
-        }).milliseconds;
+    try {
+        return await new Promise((resolve, reject) => {
+            const timeoutMs = convertDuration(timeout, {
+                milliseconds: true,
+            }).milliseconds;
 
-        const timeoutId = timeoutMs
-            ? setTimeout(() => {
-                  cliInterface.close();
-                  reject(
-                      new Error(
-                          `Took too long to respond (over "${Math.floor(timeoutMs / 1000)}" seconds)`,
-                      ),
-                  );
-              }, timeoutMs)
-            : undefined;
+            const timeoutId = timeoutMs
+                ? setSafeTimeout(() => {
+                      reject(
+                          new Error(
+                              `Took too long to respond (over "${Math.floor(timeoutMs / 1000)}" seconds)`,
+                          ),
+                      );
+                  }, timeout)
+                : undefined;
 
-        process.stdout.write(questionToAsk + '\n');
-        cliInterface.question('', (response) => {
-            if (timeoutId != undefined) {
+            process.stdout.write(questionToAsk + '\n');
+            cliInterface.question('', (response) => {
                 clearTimeout(timeoutId);
-            }
-            cliInterface.close();
-            resolve(response);
+                resolve(response);
+            });
         });
-    });
+    } finally {
+        cliInterface.close();
+    }
 }
 
 /**
  * Options for {@link askQuestionUntilConditionMet}.
  *
+ * @deprecated Prefer the [`@inquirer/prompts`](https://www.npmjs.com/package/@inquirer/prompts)
+ *   package.
  * @category Node : Terminal : Util
  * @category Package : @augment-vir/node
  * @package [`@augment-vir/node`](https://www.npmjs.com/package/@augment-vir/node)
@@ -115,6 +124,8 @@ export type QuestionUntilConditionMetOptions = {
  * The response is submitted once the user inputs a new line. If the response fails validation, the
  * question is presented again.
  *
+ * @deprecated Prefer the [`@inquirer/prompts`](https://www.npmjs.com/package/@inquirer/prompts)
+ *   package.
  * @category Node : Terminal
  * @category Package : @augment-vir/node
  * @package [`@augment-vir/node`](https://www.npmjs.com/package/@augment-vir/node)
