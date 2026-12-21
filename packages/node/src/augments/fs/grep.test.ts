@@ -490,7 +490,7 @@ describe(grep.name, () => {
                 },
             ],
             expect: {
-                [join(nodePackageDir, 'src', 'file-paths.mock.ts')]: 12,
+                [join(nodePackageDir, 'src', 'file-paths.mock.ts')]: 13,
                 [join(nodePackageDir, 'src', 'index.ts')]: 25,
             },
         },
@@ -597,6 +597,7 @@ describe(grep.name, () => {
                     "export const dirContentsTestDir = join(testFilesDir, 'dir-contents-test');",
                     "export const longRunningFilePath = join(longRunningFileDir, 'long-running-file.ts');",
                     'export const longRunningFileWithStderr = join(',
+                    "export const exitDuringKillFilePath = join(testFilesDir, 'exit-during-kill', 'exit-during-kill.ts');",
                     "export const workspaceQueryDir = join(testFilesDir, 'workspace-query');",
                     "export const workspaceQueryPackageJsonPath = join(workspaceQueryDir, 'package.json');",
                     "export const tempWorkspaceQueryFile = join(workspaceQueryDir, 'temp-workspace-query-output.ts');",

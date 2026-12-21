@@ -13,6 +13,7 @@ export const longRunningFileWithStderr = join(
     longRunningFileDir,
     'long-running-file-with-stderr.ts',
 );
+export const exitDuringKillFilePath = join(testFilesDir, 'exit-during-kill', 'exit-during-kill.ts');
 export const workspaceQueryDir = join(testFilesDir, 'workspace-query');
 export const workspaceQueryPackageJsonPath = join(workspaceQueryDir, 'package.json');
 export const tempWorkspaceQueryFile = join(workspaceQueryDir, 'temp-workspace-query-output.ts');

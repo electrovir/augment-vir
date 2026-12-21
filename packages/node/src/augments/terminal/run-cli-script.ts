@@ -2,7 +2,6 @@
 /** This file cannot be tested because it calls `process.exit`. */
 
 import {check} from '@augment-vir/assert';
-import {shellQuote} from '@augment-vir/common';
 import {dirname, extname} from 'node:path';
 import {findNpmBinPath} from '../npm/find-bin-path.js';
 import {extractRelevantArgs} from './relevant-args.js';
@@ -61,9 +60,7 @@ export async function runCliScript({
             runnerPath,
             scriptPath,
             ...args,
-        ]
-            .map(shellQuote)
-            .join(' '),
+        ],
         {
             hookUpToConsole: true,
         },
