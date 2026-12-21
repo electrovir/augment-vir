@@ -43,7 +43,6 @@
         "@date-vir/duration": "^9.4.1",
         "ansi-styles": "^7.0.0",
         "sanitize-filename": "^1.6.5",
-        "terminate": "^2.8.0",
         "tsx": "^4.23.15",
         "typed-event-target": "^4.3.4"
     },

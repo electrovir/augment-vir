@@ -735,13 +735,6 @@ describe(listAllDirectNpmDeps.name, () => {
                     isWorkspace: false,
                 },
             ],
-            terminate: [
-                {
-                    dependencyKey: PackageJsonDependencyKey.Dependencies,
-                    requiredBy: join(monoRepoDirPath, 'packages', 'node', 'package.json'),
-                    isWorkspace: false,
-                },
-            ],
             tsx: [
                 {
                     dependencyKey: PackageJsonDependencyKey.Dependencies,
