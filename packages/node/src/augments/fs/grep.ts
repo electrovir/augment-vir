@@ -1013,6 +1013,14 @@ export async function grep<const CountOnly extends boolean = false>(
         '--devices=skip',
         '--with-filename',
         '--null',
+        /**
+         * GNU `grep` includes a file that matches no `--include` or `--exclude` glob unless the
+         * first such option is `--include`, so `--include` must come before `--exclude` or it stops
+         * filtering anything.
+         */
+        ...(grepOptionArrays.includeFiles.length
+            ? grepOptionArrays.includeFiles.map((includeFile) => `--include=${includeFile}`)
+            : []),
         ...(grepOptionArrays.excludePatterns.length
             ? grepOptionArrays.excludePatterns.map(
                   (excludePattern) => `--exclude=${excludePattern}`,
@@ -1021,9 +1029,6 @@ export async function grep<const CountOnly extends boolean = false>(
         recursiveFlag(grepOptions),
         ...(grepOptionArrays.excludeDirs.length
             ? grepOptionArrays.excludeDirs.map((excludeDir) => `--exclude-dir=${excludeDir}`)
-            : []),
-        ...(grepOptionArrays.includeFiles.length
-            ? grepOptionArrays.includeFiles.map((includeFile) => `--include=${includeFile}`)
             : []),
         grepOptions.binary ? '--binary' : '',
         ...searchPatterns.flatMap((searchPattern) => {
