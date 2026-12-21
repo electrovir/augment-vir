@@ -1,5 +1,5 @@
-import {type MaybePromise} from '@augment-vir/core';
-import {type AnyDuration, convertDuration} from '@date-vir/duration';
+import {setSafeTimeout, type MaybePromise} from '@augment-vir/core';
+import {convertDuration, type AnyDuration} from '@date-vir/duration';
 
 /**
  * Different types of debouncing for the {@link Debounce} class.
@@ -85,7 +85,10 @@ export class Debounce {
     constructor(
         /** Debounce style. See {@link DebounceStyle} for more details. */
         public debounceStyle: DebounceStyle,
-        /** Duration between debounces. */
+        /**
+         * Duration between debounces. `.execute()` throws an error when the debounce style needs to
+         * wait for a duration that {@link setSafeTimeout} does not accept.
+         */
         public debounceDuration: AnyDuration,
         /**
          * Set the callback to be triggered on `.execute()`. If this is not set, the callback to be
@@ -99,7 +102,7 @@ export class Debounce {
     }
 
     /** The scheduled trailing call for {@link DebounceStyle.FirstThenLatest}. */
-    protected pendingTimeout: ReturnType<typeof setTimeout> | undefined;
+    protected pendingTimeout: ReturnType<typeof setSafeTimeout> | undefined;
 
     protected readonly styleExecutors: Readonly<
         Record<DebounceStyle, (params: Readonly<{now: number; durationMs: number}>) => void>
@@ -115,10 +118,10 @@ export class Debounce {
             if (this.nextCallTimestamp > now) {
                 return;
             }
-            setTimeout(() => {
+            setSafeTimeout(() => {
                 /** Use whatever the latest latestCallback is. */
                 void this.callback?.();
-            }, this.debounceDuration.milliseconds);
+            }, this.debounceDuration);
             this.nextCallTimestamp = now + durationMs;
         },
         [DebounceStyle.FirstThenLatest]: ({now, durationMs}) => {
@@ -129,11 +132,16 @@ export class Debounce {
                 void this.callback?.();
                 this.nextCallTimestamp = now + durationMs;
             } else {
-                this.pendingTimeout = setTimeout(() => {
-                    this.pendingTimeout = undefined;
-                    this.nextCallTimestamp = Date.now() + durationMs;
-                    void this.callback?.();
-                }, this.nextCallTimestamp - now);
+                this.pendingTimeout = setSafeTimeout(
+                    () => {
+                        this.pendingTimeout = undefined;
+                        this.nextCallTimestamp = Date.now() + durationMs;
+                        void this.callback?.();
+                    },
+                    {
+                        milliseconds: this.nextCallTimestamp - now,
+                    },
+                );
             }
         },
     };

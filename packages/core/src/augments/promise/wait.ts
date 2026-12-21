@@ -1,8 +1,10 @@
 import {type AnyDuration, convertDuration} from '@date-vir/duration';
+import {setSafeTimeout} from '../function/set-safe-timeout.js';
 import {DeferredPromise} from './deferred-promise.js';
 
 /**
- * An async pause for the given duration.
+ * An async pause for the given duration. A negative duration resolves right away. Rejects when the
+ * duration is longer than {@link setSafeTimeout} allows, which includes an infinite duration.
  *
  * @category Promise
  * @category Package : @augment-vir/common
@@ -10,26 +12,22 @@ import {DeferredPromise} from './deferred-promise.js';
  * @see
  * - {@link waitValue} : return a value after the wait finishes.
  */
-export function wait(duration: Readonly<AnyDuration>): Promise<void> {
+export async function wait(duration: Readonly<AnyDuration>): Promise<void> {
     const deferredPromise = new DeferredPromise();
-    const isInfinity = Object.values(duration).some(
-        (value) => value === Infinity || value === -Infinity,
+
+    setSafeTimeout(
+        () => {
+            deferredPromise.resolve();
+        },
+        {
+            milliseconds: Math.max(
+                0,
+                convertDuration(duration, {
+                    milliseconds: true,
+                }).milliseconds,
+            ),
+        },
     );
-
-    const milliseconds = isInfinity
-        ? Infinity
-        : convertDuration(duration, {
-              milliseconds: true,
-          }).milliseconds;
-
-    if (milliseconds !== Infinity && milliseconds !== -Infinity) {
-        setTimeout(
-            () => {
-                deferredPromise.resolve();
-            },
-            milliseconds <= 0 ? 0 : milliseconds,
-        );
-    }
 
     return deferredPromise.promise;
 }

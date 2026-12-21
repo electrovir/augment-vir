@@ -1,5 +1,5 @@
 import {assert} from '@augment-vir/assert';
-import {wait} from '@augment-vir/core';
+import {DeferredPromise, wait} from '@augment-vir/core';
 import {describe, it} from '@augment-vir/test';
 import {Debounce, DebounceStyle} from './debounce.js';
 import {measureExecutionDuration} from './execution-duration.js';
@@ -51,6 +51,43 @@ describe(Debounce.name, () => {
                 });
             }
         });
+    });
+
+    it('waits the whole duration for after wait style in any unit', async () => {
+        const deferredPromise = new DeferredPromise<number>();
+        const startTime = Date.now();
+
+        new Debounce(
+            DebounceStyle.AfterWait,
+            {
+                seconds: 0.3,
+            },
+            () => {
+                deferredPromise.resolve(Date.now());
+            },
+        ).execute();
+
+        assert.isAbove((await deferredPromise.promise) - startTime, 290 /* small buffer */);
+    });
+
+    it('throws without starting a wait when the duration is too long', () => {
+        const debounce = new Debounce(
+            DebounceStyle.AfterWait,
+            {
+                days: 30,
+            },
+            () => {},
+        );
+
+        assert.throws(
+            () => {
+                debounce.execute();
+            },
+            {
+                matchMessage: 'Timeout must be between',
+            },
+        );
+        assert.strictEquals(debounce.nextCallTimestamp, 0);
     });
 
     it('accepts a callback on construction', async () => {

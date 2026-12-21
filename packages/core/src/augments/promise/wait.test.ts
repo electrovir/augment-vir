@@ -1,5 +1,4 @@
 import {assert} from '@augment-vir/assert';
-import {wrapPromiseInTimeout} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {wait, waitValue} from './wait.js';
 
@@ -32,27 +31,25 @@ describe(wait.name, () => {
         assert.isBelow(endTime - startTime, 100);
     });
 
-    it('never resolves when given a timeout of Infinity', async () => {
-        const startTime = Date.now();
-        const timeoutSoTestActuallyFinishes = 1000;
-
-        try {
-            await wrapPromiseInTimeout(
-                {
-                    milliseconds: timeoutSoTestActuallyFinishes,
-                },
-                wait({
-                    milliseconds: Infinity,
-                }),
-            );
-        } catch {
-            // ignore
-        }
-        const endTime = Date.now();
-        assert.isAbove(
-            endTime - startTime,
-            timeoutSoTestActuallyFinishes - 10, // small buffer,
+    it('rejects when given a timeout of Infinity', async () => {
+        await assert.throws(
+            wait({
+                seconds: Infinity,
+            }),
+            {
+                matchMessage: 'but got Infinity milliseconds',
+            },
         );
+    });
+
+    it('rejects when given a timeout that is too long', async () => {
+        const waitPromise = wait({
+            days: 30,
+        });
+
+        await assert.throws(waitPromise, {
+            matchMessage: 'Timeout must be between',
+        });
     });
 });
 
